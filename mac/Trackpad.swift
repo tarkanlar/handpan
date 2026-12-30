@@ -60,7 +60,7 @@ final class TrackpadView: NSView {
         }
         isHidden = false
         session += 1
-        _ = driver.start { [weak self] samples, timestamp in
+        driver.start { [weak self] samples, timestamp in
             guard let self, !self.isHidden, self.window?.isKeyWindow == true, NSApp.isActive else { return }
             guard let samples else {
                 self.fallback()

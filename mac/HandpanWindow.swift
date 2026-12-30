@@ -58,9 +58,8 @@ final class HandpanWindow: NSWindow, NSWindowDelegate, WKScriptMessageHandler, W
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame else { return }
+        guard message.frameInfo.isMainFrame, message.webView === web, web.url == page else { return }
         if message.name == "openPumpit" {
-            guard message.webView === web, web.url == page else { return }
             NSWorkspace.shared.open(Self.pumpit)
             return
         }
@@ -68,7 +67,7 @@ final class HandpanWindow: NSWindow, NSWindowDelegate, WKScriptMessageHandler, W
             toggleFullScreen(nil)
             return
         }
-        guard let enabled = message.body as? Bool else { return }
+        guard message.name == "trackpad", let enabled = message.body as? Bool else { return }
         if !enabled { pad.end() }
         let active = enabled && pad.begin()
         web.evaluateJavaScript("window.handpanNativeMode?.(\(active), \(pad.usingSensor))")

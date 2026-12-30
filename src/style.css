@@ -1500,20 +1500,3 @@ dl > div {
     display: none;
   }
 }
-.receiving * {
-  cursor: none !important;
-  pointer-events: none !important;
-}
-.receiving {
-  cursor: none;
-}
-
-@media (max-width: 739px) {
-  .receiving #instructions {
-    font-size: 0;
-  }
-  .receiving #instructions::after {
-    content: 'Tap the trackpad  ·  Esc to exit';
-    font-size: 12px;
-  }
-}

@@ -50,8 +50,7 @@ build_slice() {
     local arch="$1" output="$2"
     xcrun swiftc -O -module-name Handpan -file-prefix-map "$PWD=." \
         -target "$arch-apple-macosx$minimum" -o "$output" \
-        mac/Handpan.swift mac/HandpanWindow.swift mac/Trackpad.swift \
-        mac/ForcePad.swift mac/BrowserLink.swift mac/PadSocket.swift
+        mac/Handpan.swift mac/HandpanWindow.swift mac/Trackpad.swift mac/ForcePad.swift
 }
 binary="$contents/MacOS/Handpan"
 if [[ "${HANDPAN_UNIVERSAL:-0}" == 1 ]]; then

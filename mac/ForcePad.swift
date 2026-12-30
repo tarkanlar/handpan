@@ -135,8 +135,8 @@ final class ForcePad {
     private var shutdown: (() -> Void)?
     var active: Bool { shutdown != nil }
 
-    func start(onFrame: @escaping @MainActor @Sendable ([PadSample]?, Double) -> Void) -> Bool {
-        guard !active, let library = Self.library else { return false }
+    func start(onFrame: @escaping @MainActor @Sendable ([PadSample]?, Double) -> Void) {
+        guard !active, let library = Self.library else { return }
         func function<T>(_ name: String, as type: T.Type) -> T? {
             guard let symbol = dlsym(library, name) else { return nil }
             return unsafeBitCast(symbol, to: T.self)
@@ -148,7 +148,7 @@ final class ForcePad {
               let running = function("MTDeviceIsRunning", as: Running.self),
               let stop = function("MTDeviceStop", as: Stop.self),
               let release = function("MTDeviceRelease", as: Release.self),
-              let device = create() else { return false }
+              let device = create() else { return }
         FrameRelay.shared.bind(onFrame)
         subscribe(device, handleFrame)
         shutdown = {
@@ -159,7 +159,6 @@ final class ForcePad {
         }
         _ = start(device, 0)
         if !running(device) { self.stop() }
-        return active
     }
 
     func stop() {

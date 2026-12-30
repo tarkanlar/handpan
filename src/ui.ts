@@ -144,7 +144,7 @@ function macDownload(touchOnly: boolean) {
     <button id="glide" type="button">${touchOnly ? 'Play on screen' : `${icons.cursor} Glide in this browser <kbd>G</kbd>`}</button>
   </dialog>`
 }
-export function template(native: boolean, linked: boolean, offerMac: boolean, touchOnly: boolean) {
+export function template(native: boolean, offerMac: boolean, touchOnly: boolean) {
   return `
     <div id="atmosphere" aria-hidden="true"><canvas id="dust"></canvas></div>
     <header>
@@ -245,7 +245,7 @@ export function template(native: boolean, linked: boolean, offerMac: boolean, to
       <div class="dialog-top"><h2 id="how-title">How to play</h2>${control('close', 'Close', svg(X))}</div>
       <p>Choose a handpan, then tap a note or drag across the metal. The golden center plays the lowest note.</p>
       <h3>${icons.pad} Trackpad mode</h3>
-      <p>${native ? 'Press T once. Tap the trackpad with one or more fingers, without clicking. Position selects the note. On supported trackpads, a firmer tap plays louder. Press Esc to release the pointer.' : touchOnly ? 'Tap notes on this screen to play. To turn a Mac trackpad into nine separate notes, choose Get Mac app on your Mac.' : offerMac ? 'Press G to glide the pointer over notes without clicking. Choose Get Mac app or press T to build the open-source version for nine trackpad zones. In the app, press T to play. It works offline.' : linked ? 'Press T and allow local access if asked. Tap anywhere without clicking. Press Esc to release the trackpad. To glide over notes instead, press G.' : 'Press G, then glide over the notes to play without clicking. Press Esc to exit.'}</p>
+      <p>${native ? 'Press T once. Tap the trackpad with one or more fingers, without clicking. Position selects the note. On supported trackpads, a firmer tap plays louder. Press Esc to release the pointer.' : touchOnly ? 'Tap notes on this screen to play. To turn a Mac trackpad into nine separate notes, choose Get Mac app on your Mac.' : offerMac ? 'Press G to glide the pointer over notes without clicking. Choose Get Mac app or press T to build the open-source version for nine trackpad zones. In the app, press T to play. It works offline.' : 'Press G, then glide over the notes to play without clicking. Press Esc to exit.'}</p>
       <h3>${svg(Keyboard, 19)} Keyboard</h3>
       <div class="guide-keys">
         <div class="key-grid">${['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C'].map((k) => `<kbd>${k}</kbd>`).join('')}</div>

@@ -27,7 +27,7 @@ test('offline instrument, playing, recording and mobile layout', { timeout: 9000
   const browser = await chromium.launch({ args: ['--mute-audio', '--enable-unsafe-swiftshader'] })
   t.after(() => browser.close())
   const errors = []
-  async function createPage(width, height, withGL) {
+  async function createPage(width, height, withGL, simulateMac = false) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: !withGL })
     page.setDefaultTimeout(7500)
     page.on('pageerror', (e) => errors.push(String(e)))
@@ -37,6 +37,15 @@ test('offline instrument, playing, recording and mobile layout', { timeout: 9000
     page.on('request', (req) => {
       if (req.url().startsWith('http')) errors.push('Network: ' + req.url())
     })
+    if (simulateMac) {
+      await page.addInitScript(() => {
+        window.webkit = {
+          messageHandlers: {
+            trackpad: { postMessage: (active) => window.handpanNativeMode(active, active) },
+          },
+        }
+      })
+    }
     await page.addInitScript((gl) => {
       if (!gl) {
         const get = HTMLCanvasElement.prototype.getContext
@@ -102,8 +111,10 @@ test('offline instrument, playing, recording and mobile layout', { timeout: 9000
   assert.equal(await main.locator('.pitch').first().textContent(), 'C3')
   await main.keyboard.press('Space')
   await main.close()
-  const tap = await createPage(1240, 800, false)
+  const tap = await createPage(1240, 800, false, true)
+  assert.equal(await tap.locator('#get-mac').count(), 0)
   await tap.keyboard.press('KeyT')
+  await tap.locator('#map-panel').waitFor()
   await tap.waitForFunction(() => window.analyser?.context.currentTime > 0.1)
   const measure = async (hard) =>
     tap.evaluate(async (firm) => {
@@ -125,6 +136,12 @@ test('offline instrument, playing, recording and mobile layout', { timeout: 9000
   const firm = await measure(true)
   console.log('Same note RMS with simulated soft and firm contact', soft.toFixed(4), firm.toFixed(4))
   assert.ok(soft > 0.001 && firm > soft * 2)
+  assert.deepEqual(await hits(tap), [2, 0, 0, 0, 0, 0, 0, 0, 0])
+  await tap.keyboard.press('Escape')
+  assert.equal(await tap.isVisible('#map-panel'), false)
+  await tap.evaluate(() =>
+    window.handpanTouches([{ id: 'unused', phase: 'began', x: 0.5, y: 0.5, force: 1 }]),
+  )
   assert.deepEqual(await hits(tap), [2, 0, 0, 0, 0, 0, 0, 0, 0])
   await tap.close()
   const page = await createPage(1240, 800, false)

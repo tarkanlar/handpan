@@ -48,6 +48,11 @@ test(
       return route.abort()
     })
     await page.goto(site)
+    await page.locator('#get-mac').waitFor()
+    assert.equal(
+      await page.evaluate(() => 'handpanTouches' in window || 'handpanNativeMode' in window),
+      false,
+    )
     const dialog = page.locator('#pad-options')
     const trackpad = page.locator('#trackpad')
     const download = dialog.locator('#download-mac')
@@ -100,6 +105,13 @@ test(
     await page.keyboard.press('Escape')
     assert.equal(await trackpad.getAttribute('aria-pressed'), 'false')
     assert.equal(await page.evaluate(() => window.micRequests), 0)
+    // A bookmark from the old Mac app must behave like a regular visit.
+    await page.goto('about:blank')
+    await page.goto(site + '#pad=52714.' + '0'.repeat(32))
+    await page.locator('#get-mac').waitFor()
+    await page.keyboard.press('KeyT')
+    await dialog.waitFor()
+    assert.equal(await page.isVisible('#map-panel'), false)
     assert.deepEqual(errors, [])
   },
 )

@@ -26,9 +26,21 @@ struct Checks {
             !!document.querySelector('#trackpad') &&
             !document.querySelector('#get-mac, #pad-options') &&
             !!document.querySelector('a[href="https://pumpit.app/"]') &&
-            !window.webkit.messageHandlers.openPumpit &&
             typeof window.handpanNativeMode === 'function' && typeof window.handpanTouches === 'function'
             """, in: web)
+        // Only the local playing controls belong in the page's JavaScript world.
+        let standalone = try await web.evaluateJavaScript("""
+            (() => {
+                const handlers = window.webkit.messageHandlers
+                const callbacks = Object.getOwnPropertyNames(window).filter(key => key.startsWith('handpan'))
+                return location.protocol === 'file:' &&
+                    typeof handlers.trackpad.postMessage === 'function' &&
+                    typeof handlers.fullscreen.postMessage === 'function' &&
+                    !handlers.openPumpit && !handlers.openBrowser && !handlers.link && !handlers.connect &&
+                    callbacks.sort().join(',') === 'handpanNativeFullscreen,handpanNativeMode,handpanTouches'
+            })()
+            """)
+        precondition(standalone as? Bool == true, "Unexpected interface exposed to the local page")
 
         // Exercise the page's mode callback directly. Never capture the user's
         // pointer. Keep the synthetic notes off the physical speakers, too.

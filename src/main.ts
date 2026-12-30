@@ -1,11 +1,18 @@
 import './style.css'
 import { HandpanAudio } from './audio'
-import { browserPad, type Contact } from './browserPad'
 import { ambience } from './ambience'
 import { instruments, layout, keys, dynamic, pitchName, trackpadZone } from './instruments'
 import { createPan, hitTest } from './pan'
 import { transport } from './transport'
 import { $, defaults, icons, shells, template, type Param } from './ui'
+
+type Contact = {
+  id: string
+  x: number
+  y: number
+  phase: 'began' | 'moved' | 'ended' | 'cancelled'
+  force?: number
+}
 
 type Channel = { postMessage: (active: boolean) => void }
 declare global {
@@ -16,23 +23,13 @@ declare global {
     handpanNativeFullscreen?: (active: boolean) => void
   }
 }
-const bridge = window.webkit?.messageHandlers
+// Only the Mac app's bundled page accepts native trackpad contacts.
+const bridge = location.protocol === 'file:' ? window.webkit?.messageHandlers : undefined
 const native = !!bridge?.trackpad
-const link = browserPad({
-  active: () => showMode(true, true),
-  contacts: (batch) => window.handpanTouches?.(batch),
-  released: (error) => {
-    showMode(false)
-    if (error) {
-      $('#instructions').textContent = 'Mac link unavailable  ·  Press T to retry or G to glide'
-      notice(error)
-    }
-  },
-})
-const offerMac = !native && !link && location.protocol !== 'file:'
+const offerMac = location.protocol !== 'file:'
 const touchOnly = offerMac && navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches
 const studio = $('#studio')
-studio.innerHTML = template(native, !!link, offerMac, touchOnly)
+studio.innerHTML = template(native, offerMac, touchOnly)
 const audio = new HandpanAudio()
 const face = $('#pan')
 const notes = [...document.querySelectorAll<HTMLButtonElement>('.note')]
@@ -236,21 +233,19 @@ type Finger = { marker: HTMLElement; raise?: (strength: number) => void; zone: n
 const contacts = new Map<string, Finger>()
 function showMode(active: boolean, sensor = false) {
   mode = active
-  tapping = active && (native || sensor)
-  studio.classList.toggle('trackpad-on', active || !!link)
+  tapping = active && native
+  studio.classList.toggle('trackpad-on', active)
   studio.classList.toggle('tap', tapping)
-  studio.classList.toggle('receiving', tapping && !native)
   pointers.clear()
   aim(-1)
   trackpad.setAttribute('aria-pressed', String(active))
-  const direct = native || !!link
-  const label = active ? (tapping ? 'Trackpad on' : 'Glide on') : direct ? 'Tap to play' : 'Glide'
-  const shortcut = active ? 'Esc' : direct ? 'T' : 'G'
+  const label = active ? (tapping ? 'Trackpad on' : 'Glide on') : native ? 'Tap to play' : 'Glide'
+  const shortcut = active ? 'Esc' : native ? 'T' : 'G'
   trackpad.innerHTML =
-    (direct ? icons.pad : icons.cursor) + '<span>' + label + '</span><kbd>' + shortcut + '</kbd>'
+    (native ? icons.pad : icons.cursor) + '<span>' + label + '</span><kbd>' + shortcut + '</kbd>'
   trackpad.title = active
     ? 'Exit ' + (tapping ? 'trackpad' : 'glide') + ' mode (Esc)'
-    : direct
+    : native
       ? 'Tap anywhere on your trackpad (T)'
       : 'Glide over notes without clicking (G)'
   trackpad.setAttribute('aria-label', trackpad.title)
@@ -263,9 +258,7 @@ function showMode(active: boolean, sensor = false) {
   $('#tap-value').textContent = '–'
   $('#tap-strength').style.width = '0%'
   $('#instructions').textContent = !active
-    ? link
-      ? 'Press T to play  ·  Allow local access if asked'
-      : ''
+    ? ''
     : tapping
       ? 'Tap anywhere on your trackpad  ·  Esc for controls'
       : 'Glide over the notes to play  ·  Esc to exit'
@@ -278,14 +271,7 @@ function showMode(active: boolean, sensor = false) {
 }
 function toggleMode() {
   if (bridge?.trackpad) bridge.trackpad.postMessage(!mode)
-  else if (link?.busy) link.stop()
-  else if (mode) showMode(false)
-  else if (link) {
-    notice('')
-    trackpad.innerHTML = icons.pad + '<span>Connecting…</span><kbd>Esc</kbd>'
-    $('#instructions').textContent = 'Allow local access to connect your Mac'
-    link.start()
-  } else showMode(true)
+  else showMode(!mode)
 }
 if (options) {
   $('#get-mac').onclick = () => {
@@ -320,32 +306,16 @@ if (options) {
   }
   if (location.hash === '#mac') $('#get-mac').click()
 }
-// Tap to Click can generate mouse input anywhere, including over the recorder
-// or sponsor link. Only keyboard controls stay live during a linked session.
-function blockSyntheticMouse(event: Event) {
-  if (!tapping || !event.isTrusted) return
-  event.preventDefault()
-  event.stopImmediatePropagation()
-}
-if (link) {
-  for (const type of ['pointerdown', 'mousedown', 'click', 'auxclick', 'contextmenu', 'wheel']) {
-    window.addEventListener(type, blockSyntheticMouse, { capture: true, passive: false })
-  }
-  window.addEventListener('pagehide', () => {
-    if (link.busy) link.stop()
-  })
-}
 trackpad.onclick = toggleMode
 showMode(false)
-window.handpanNativeMode = showMode
 function showStrength(finger: Finger) {
   const percent = Math.round(finger.peak * 100) + '%'
   $('#tap-value').textContent = pitchName(instruments[model].notes[finger.zone]) + ' · ' + percent
   $('#tap-strength').style.width = percent
   finger.marker.style.setProperty('--diameter', 10 + 20 * finger.peak + 'px')
 }
-window.handpanTouches = (batch) => {
-  if (!mode) return
+function receiveTouches(batch: Contact[]) {
+  if (!tapping) return
   for (const t of batch) {
     let finger = contacts.get(t.id)
     if (t.phase === 'began' && !finger) {
@@ -380,7 +350,11 @@ function fullscreenState(active: boolean) {
   button.setAttribute('aria-label', button.title)
   button.innerHTML = active ? icons.exit : icons.full
 }
-window.handpanNativeFullscreen = fullscreenState
+if (native) {
+  window.handpanNativeMode = showMode
+  window.handpanTouches = receiveTouches
+  window.handpanNativeFullscreen = fullscreenState
+}
 document.onfullscreenchange = () => fullscreenState(!!document.fullscreenElement)
 $('#fullscreen').onclick = async () => {
   if (bridge?.fullscreen) {
@@ -396,7 +370,7 @@ $('#fullscreen').onclick = async () => {
 }
 if (!document.fullscreenEnabled && !native) $('#fullscreen').hidden = true
 $('#help').onclick = () => {
-  if (mode || link?.busy) toggleMode()
+  if (mode) toggleMode()
   help.showModal()
 }
 $('#close').onclick = () => help.close()
@@ -421,10 +395,10 @@ window.addEventListener('keydown', (event) => {
   else if (/^[1234]$/.test(key)) select(Number(key) - 1)
   else if (key === 'T' && options && !mode) $('#get-mac').click()
   else if (key === 'T') toggleMode()
-  else if (key === 'G' && !native && !touchOnly && !link?.busy) {
+  else if (key === 'G' && !native && !touchOnly) {
     showMode(!mode)
   } else if (key === 'Escape') {
-    if (mode || link?.busy) toggleMode()
+    if (mode) toggleMode()
     soundPanel(false)
   } else if (key === 'R') {
     if ($<HTMLButtonElement>('#record').disabled) notice('Clear the previous take to record again')
@@ -441,7 +415,6 @@ window.addEventListener('keydown', (event) => {
 })
 window.addEventListener('blur', () => {
   pointers.clear()
-  if (link?.armed) return link.stop()
   if (mode) {
     bridge?.trackpad?.postMessage(false)
     showMode(false)
@@ -449,7 +422,6 @@ window.addEventListener('blur', () => {
 })
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return
-  if (link?.busy) link.stop()
   recorder.pause()
   if (recorder.recording) $('#record').click()
   audio.silence()

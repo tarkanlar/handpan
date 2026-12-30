@@ -2,7 +2,7 @@
 
 Turn a Mac trackpad into a nine-note handpan. Tap the center for the bass, play the eight notes around it, or use both hands. Your finger position chooses the note. On supported Force Touch trackpads, a firmer tap plays louder.
 
-[Play in your browser](https://handpan.pumpit.app/) · [Download the source ZIP](https://github.com/tarkanlar/handpan/archive/refs/tags/v1.4.0.zip) · [Build on a Mac](#build-on-a-mac)
+[Play in your browser](https://handpan.pumpit.app/) · [Download the source ZIP](https://github.com/tarkanlar/handpan/archive/refs/tags/v1.4.1.zip) · [Build on a Mac](#build-on-a-mac)
 
 ![The D Kurd instrument showing the nine trackpad zones and a strike on the center note](docs/handpan.png)
 
@@ -12,7 +12,7 @@ The ZIP contains the source code. The build creates a standalone **Handpan.app**
 
 You need macOS 13 or later, [Node.js 24 or newer](https://nodejs.org/en/download) with npm, and Apple’s Xcode Command Line Tools. If the tools are missing, run `xcode-select --install` in Terminal and let the installer finish.
 
-1. [Download v1.4.0](https://github.com/tarkanlar/handpan/archive/refs/tags/v1.4.0.zip) and unzip it.
+1. [Download v1.4.1](https://github.com/tarkanlar/handpan/archive/refs/tags/v1.4.1.zip) and unzip it.
 2. Open Terminal. Type `cd ` with a space after it, drag the extracted folder into Terminal, and press Return.
 3. Run this command.
 
@@ -28,7 +28,7 @@ You can move **Handpan.app** to Applications and open it directly next time. The
 <summary>Use Git instead of the ZIP</summary>
 
 ```sh
-git clone --branch v1.4.0 --depth 1 https://github.com/tarkanlar/handpan.git
+git clone --branch v1.4.1 --depth 1 https://github.com/tarkanlar/handpan.git
 cd handpan
 npm ci
 npm run mac
@@ -65,16 +65,7 @@ Recording begins on the first strike. Stop on the next downbeat, turn on looping
 - **Sound.** [Web Audio](src/audio.ts) synthesizes each strike from decaying resonances. Four note sets use A4 at 440 Hz. Pitch references include [D Kurd](https://numeninstruments.com/D-Kurd-9-nitrided/), [F Low Pygmy](https://kitapantam.com/low-pygmy-handpan/), [C Aegean](https://zendosounds.bg/en/product/handpan-c-aegean-9-notes-zendo-flow-series/) and [E Equinox](https://mercuryharmonics.com/product/e-equinox-9-pre-order/).
 - **Visuals.** [Three.js](src/pan.ts) renders the steel shell, tuned fields and strike lighting. Devices without WebGL 2 use still renders of the same geometry with interactive note feedback.
 
-Neither version needs microphone or camera access. The app runs the instrument locally in a WebKit view. The trackpad is inactive until you enable it.
-
-<details>
-<summary>Optional browser integration</summary>
-
-For development or playing in a Chromium tab, **Handpan → Play in Browser** opens the live site. Press T in that tab to start receiving taps. This is optional and the app works on its own.
-
-The app creates a temporary WebSocket listener on `127.0.0.1` restricted to the hosted site’s origin. The page removes the pairing value from the URL fragment and retains it in memory. Only the active paired tab receives contact events. Loss of focus, disconnection or missed heartbeats stop the sensor. Select **Disconnect Browser** to revoke the link.
-
-</details>
+Neither version needs microphone or camera access. The app runs the instrument locally in a WebKit view. Trackpad input stays in the app and is inactive until you enable it.
 
 ## Develop and test
 
@@ -86,7 +77,7 @@ npm run build
 npm test
 ```
 
-On macOS, run `bash mac/check.sh` for the WebKit, contact tracking and browser integration tests. The checks use simulated contacts without reading a physical trackpad. To package both arm64 and x86_64 locally, run `npm run release:mac` with a toolchain that supports both targets. The package script verifies the resulting ZIP and writes a SHA-256 checksum.
+On macOS, run `bash mac/check.sh` for the WebKit and contact tracking tests. The checks use simulated contacts without reading a physical trackpad. To package both arm64 and x86_64 locally, run `npm run release:mac` with a toolchain that supports both targets. The package script verifies the resulting ZIP and writes a SHA-256 checksum.
 
 With the dev server on port 5173, `node scripts/renders.mjs` regenerates the shell images, thumbnails and app artwork. Run `bash scripts/icon.sh` to regenerate the Mac icon.
 
