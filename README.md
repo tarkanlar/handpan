@@ -2,17 +2,31 @@
 
 Turn a Mac trackpad into a nine-note handpan. Tap the center for the bass, play the eight notes around it, or use both hands. Your finger position chooses the note. On supported Force Touch trackpads, a firmer tap plays louder.
 
-[Play in your browser](https://handpan.pumpit.app/) · [Download the source ZIP](https://github.com/tarkanlar/handpan/archive/refs/tags/v1.4.1.zip) · [Build on a Mac](#build-on-a-mac)
+**[Download for Mac](https://github.com/tarkanlar/handpan/releases/latest/download/Handpan.dmg)** · [Mac setup](https://handpan.pumpit.app/#mac) · [Play in your browser](https://handpan.pumpit.app/) · [Build from source](#build-on-a-mac)
 
 ![The D Kurd instrument showing the nine trackpad zones and a strike on the center note](docs/handpan.png)
 
+## Install on a Mac
+
+Handpan runs offline on Apple silicon and Intel Macs with macOS 13 or later.
+
+1. [Download Handpan.dmg](https://github.com/tarkanlar/handpan/releases/latest/download/Handpan.dmg) and open it.
+2. Drag **Handpan** to **Applications** and open it from there. Quit any older copy before replacing it.
+3. Press **T** and tap the trackpad without clicking. Press **Esc** to get your cursor back.
+
+**If macOS can’t verify Handpan**
+
+The app is ad hoc signed and Apple hasn’t notarized it. Only proceed if you trust this download. After trying to open Handpan, go to **System Settings → Privacy & Security**, find Handpan, choose **Open Anyway** if available and confirm. Stop if macOS reports damage or malware. See [Apple’s guide to opening apps](https://support.apple.com/en-us/102445).
+
+The [app ZIP](https://github.com/tarkanlar/handpan/releases/download/v1.4.1/Handpan-1.4.1-macOS.zip) contains the same ready-to-use app. Unzip it and move **Handpan.app** into Applications. Both downloads have SHA-256 checksums on the [release page](https://github.com/tarkanlar/handpan/releases/latest).
+
 ## Build on a Mac
 
-The ZIP contains the source code. The build creates a standalone **Handpan.app** on your Mac. Once built, it works offline and needs no browser, account or server.
+These optional steps build **Handpan.app** from the source code.
 
 You need macOS 13 or later, [Node.js 24 or newer](https://nodejs.org/en/download) with npm, and Apple’s Xcode Command Line Tools. If the tools are missing, run `xcode-select --install` in Terminal and let the installer finish.
 
-1. [Download v1.4.1](https://github.com/tarkanlar/handpan/archive/refs/tags/v1.4.1.zip) and unzip it.
+1. [Download the v1.4.1 source ZIP](https://github.com/tarkanlar/handpan/archive/refs/tags/v1.4.1.zip) and unzip it.
 2. Open Terminal. Type `cd ` with a space after it, drag the extracted folder into Terminal, and press Return.
 3. Run this command.
 
@@ -78,6 +92,8 @@ npm test
 ```
 
 On macOS, run `bash mac/check.sh` for the WebKit and contact tracking tests. The checks use simulated contacts without reading a physical trackpad. To package both arm64 and x86_64 locally, run `npm run release:mac` with a toolchain that supports both targets. The package script verifies the resulting ZIP and writes a SHA-256 checksum.
+
+To package the ad hoc signed universal app as a disk image, use the current `main` branch with `uvx` installed. Run `SIGN_IDENTITY=- npm run release:mac` followed by `bash mac/dmg.sh`. The script uses `dmgbuild` 2.0.0, mounts and verifies the image, and writes `dist/Handpan.dmg` and its SHA-256 checksum.
 
 With the dev server on port 5173, `node scripts/renders.mjs` regenerates the shell images, thumbnails and app artwork. Run `bash scripts/icon.sh` to regenerate the Mac icon.
 

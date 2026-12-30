@@ -274,37 +274,27 @@ function toggleMode() {
   else showMode(!mode)
 }
 if (options) {
-  $('#get-mac').onclick = () => {
+  const openMac = () => {
+    if (options.open) return
+    if (help.open) help.close()
     if (mode) showMode(false)
     options.showModal()
     $('#download-mac').focus({ preventScroll: true })
   }
+  $('#get-mac').onclick = openMac
   $('#pad-close').onclick = () => options.close()
   $('#glide').onclick = () => {
     options.close()
     if (!touchOnly) showMode(true)
   }
-  const copy = $('#copy-command')
-  const command = $('#build-command')
-  const status = $('#copy-status')
-  let copyTimeout = 0
-  copy.onclick = async () => {
-    clearTimeout(copyTimeout)
-    try {
-      await navigator.clipboard.writeText(command.textContent!)
-      copy.innerHTML = icons.copied
-      status.textContent = 'Copied'
-    } catch {
-      window.getSelection()?.selectAllChildren(command)
-      status.textContent = 'Select the command and press ⌘C to copy it.'
-    }
-    status.hidden = false
-    copyTimeout = window.setTimeout(() => {
-      copy.innerHTML = icons.copy
-      status.hidden = true
-    }, 2400)
+  options.onclose = () => {
+    if (location.hash === '#mac') history.replaceState(history.state, '', location.href.split('#')[0])
   }
-  if (location.hash === '#mac') $('#get-mac').click()
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#mac') openMac()
+    else if (options.open) options.close()
+  })
+  if (location.hash === '#mac') openMac()
 }
 trackpad.onclick = toggleMode
 showMode(false)

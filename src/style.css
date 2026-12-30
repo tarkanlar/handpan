@@ -1329,7 +1329,10 @@ dl > div {
   margin-right: -12px;
 }
 #pad-options {
-  width: min(480px, 92vw);
+  width: min(494px, 92vw);
+  overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
   border: 1px solid var(--edge);
   box-shadow: 0 24px 80px #0007;
 }
@@ -1364,56 +1367,65 @@ dl > div {
 .pad-preview p + p {
   margin-top: 8px;
 }
-.build-guide {
-  padding-block: 14px 17px;
-  border-top: 1px solid var(--edge);
+.mac-steps {
+  color: #d7dbe0;
+  padding-left: 1.35em;
+  font-size: 14px;
+  margin: 18px 0 16px;
 }
-#github-mac {
+.mac-steps li {
+  padding-left: 3px;
+  margin: 8px 0;
+}
+.mac-steps li::marker {
+  font-weight: 690;
+  color: var(--gold);
+}
+#pad-options strong {
+  color: var(--text);
+  font-weight: 650;
+}
+.mac-help {
+  font-size: 14px;
+  border-block: 1px solid var(--edge);
+}
+.mac-help summary {
+  padding: 13px 0;
+  color: #f3d9b6;
+  cursor: pointer;
+  font-weight: 650;
+}
+.mac-help p {
+  margin-bottom: 10px;
+  color: #d7dbe0;
+}
+.mac-help a,
+.mac-links a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin: 0 0 7px;
   color: var(--gold);
-  font-size: 14px;
   text-decoration: none;
+  font-size: 13px;
   font-weight: 620;
 }
-#github-mac:hover {
+.mac-help a {
+  margin-bottom: 14px;
+}
+.mac-links {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin: 8px 0;
+}
+.mac-links a {
+  padding: 7px 0;
+}
+.mac-help a:hover,
+.mac-links a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.command-row {
-  border-radius: 10px;
-  border: 1px solid var(--edge);
-  background: #0e1217;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 5px 4px 12px;
-  gap: 6px;
-  margin: 9px 0;
-}
-#build-command {
-  font:
-    12.5px/1.5 ui-monospace,
-    Menlo,
-    monospace;
-  user-select: all;
-  -webkit-user-select: all;
-  overflow-wrap: anywhere;
-}
-#copy-command {
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
-  color: var(--gold);
-}
-#copy-command:hover {
-  background: #ffffff16;
-}
-#copy-status {
-  color: var(--gold);
-  margin-bottom: 6px;
 }
 #download-mac,
 #glide {
@@ -1437,6 +1449,22 @@ dl > div {
 #glide:hover {
   border-color: #ffffff48;
   background: #ffffff0e;
+}
+@media (max-height: 720px) {
+  #pad-options {
+    padding-block: 16px;
+    max-height: 94dvh;
+  }
+  #pad-options .dialog-top {
+    margin-bottom: 5px;
+  }
+  .pad-preview,
+  .mac-steps {
+    margin-block: 11px;
+  }
+  .mac-links {
+    margin-block: 4px;
+  }
 }
 @media (max-width: 880px) {
   #get-mac {

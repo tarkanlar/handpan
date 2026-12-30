@@ -21,8 +21,6 @@ import {
   ArrowUpRight,
   MousePointer2,
   Download,
-  Copy,
-  Check,
   type IconNode,
 } from 'lucide'
 import { version } from '../package.json'
@@ -66,8 +64,6 @@ export const icons = {
   exit: svg(Minimize, 18),
   pad: svg(Touchpad, 19),
   cursor: svg(MousePointer2, 18),
-  copy: svg(Copy, 16),
-  copied: svg(Check, 16),
 }
 const logo = `<svg viewBox="0 0 50 42" width="46" height="40" fill="none" stroke="currentColor" stroke-width="2.45" stroke-linecap="round" aria-hidden="true">
   <path d="M3 24C6 13 14 6 25 6s19 7 22 18M9 24c3-8 9-12 16-12s13 4 16 12M15 24c2-4 5-6 10-6s8 2 10 6"/>
@@ -121,25 +117,34 @@ const padMap = `<div class="map" aria-hidden="true">
           </div>`
 const repo = 'https://github.com/tarkanlar/handpan'
 const tag = 'v' + version
+const downloads = `${repo}/releases/download/${tag}`
 function macDownload(touchOnly: boolean) {
   return `<dialog id="pad-options" aria-labelledby="pad-title">
     <div class="dialog-top"><h2 id="pad-title">Handpan for Mac</h2>${control('pad-close', 'Close', svg(X))}</div>
-    <p>Tap nine zones on your trackpad. No clicks or cursor needed.</p>
+    <p>Tap nine zones without clicking. The app works offline.</p>
     <div class="pad-preview">
       ${padMap}
       <div>
-        <p>Tap the center for the lowest note. Play two notes together with two fingers.</p>
-        <p>On supported Force Touch trackpads, firmer taps play louder.</p>
+        <p>Tap the center for bass. Use two fingers to play two notes together.</p>
+        <p>On supported trackpads, firmer taps play louder.</p>
       </div>
     </div>
-    <a id="download-mac" href="${repo}/archive/refs/tags/${tag}.zip" aria-describedby="mac-version">${svg(Download, 18)} Download source ZIP</a>
-    <p class="fine" id="mac-version">Open source · ${tag} · macOS 13+ · Apple silicon &amp; Intel</p>
-    <div class="build-guide">
-      <a id="github-mac" href="${repo}/blob/${tag}/README.md#build-on-a-mac" target="_blank" rel="noopener noreferrer">Build instructions on GitHub ${svg(ArrowUpRight, 15)}</a>
-      <p class="fine">Install Node.js 24+ and the Xcode Command Line Tools. Unzip the source and run this in Terminal from the extracted folder.</p>
-      <div class="command-row"><code id="build-command">npm ci &amp;&amp; npm run mac &amp;&amp; open Handpan.app</code>${control('copy-command', 'Copy command', icons.copy)}</div>
-      <p id="copy-status" role="status" class="fine" hidden></p>
-      <p class="fine">Press <kbd>T</kbd> to play in the app and <kbd>Esc</kbd> to release the trackpad. It works offline.</p>
+    <a id="download-mac" href="${downloads}/Handpan.dmg" aria-describedby="mac-version">${svg(Download, 18)} Download for Mac</a>
+    <p id="mac-version">macOS 13+ · Apple silicon &amp; Intel · DMG · ${tag}</p>
+    <ol class="mac-steps">
+      <li>Open <strong>Handpan.dmg</strong> and drag the app to <strong>Applications</strong>.</li>
+      <li>Open <strong>Handpan</strong> from Applications.</li>
+      <li>Press <kbd>T</kbd> to play and <kbd>Esc</kbd> to release the trackpad.</li>
+    </ol>
+    <details class="mac-help">
+      <summary>If macOS can’t verify Handpan</summary>
+      <p>Apple hasn’t notarized this app. Only continue if you trust this download. Stop if macOS reports damage or malware.</p>
+      <p>After trying to open Handpan, go to <strong>System Settings → Privacy &amp; Security</strong>. Find Handpan, choose <strong>Open Anyway</strong> if available and confirm.</p>
+      <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener noreferrer">Apple’s guide to opening apps ${svg(ArrowUpRight, 15)}</a>
+    </details>
+    <div class="mac-links">
+      <a id="mac-zip" href="${downloads}/Handpan-${version}-macOS.zip">Download app ZIP</a>
+      <a id="github-mac" href="${repo}#build-on-a-mac" target="_blank" rel="noopener noreferrer">Build from source ${svg(ArrowUpRight, 15)}</a>
     </div>
     <button id="glide" type="button">${touchOnly ? 'Play on screen' : `${icons.cursor} Glide in this browser <kbd>G</kbd>`}</button>
   </dialog>`
@@ -245,7 +250,7 @@ export function template(native: boolean, offerMac: boolean, touchOnly: boolean)
       <div class="dialog-top"><h2 id="how-title">How to play</h2>${control('close', 'Close', svg(X))}</div>
       <p>Choose a handpan, then tap a note or drag across the metal. The golden center plays the lowest note.</p>
       <h3>${icons.pad} Trackpad mode</h3>
-      <p>${native ? 'Press T once. Tap the trackpad with one or more fingers, without clicking. Position selects the note. On supported trackpads, a firmer tap plays louder. Press Esc to release the pointer.' : touchOnly ? 'Tap notes on this screen to play. To turn a Mac trackpad into nine separate notes, choose Get Mac app on your Mac.' : offerMac ? 'Press G to glide the pointer over notes without clicking. Choose Get Mac app or press T to build the open-source version for nine trackpad zones. In the app, press T to play. It works offline.' : 'Press G, then glide over the notes to play without clicking. Press Esc to exit.'}</p>
+      <p>${native ? 'Press T once. Tap the trackpad with one or more fingers, without clicking. Position selects the note. On supported trackpads, a firmer tap plays louder. Press Esc to release the pointer.' : touchOnly ? 'Tap notes on this screen to play. To turn a Mac trackpad into nine separate notes, choose Get Mac app on your Mac.' : offerMac ? 'Press G to glide the pointer over notes without clicking. Choose Get Mac app or press T to download the open-source app for nine trackpad zones. In the app, press T to play. It works offline.' : 'Press G, then glide over the notes to play without clicking. Press Esc to exit.'}</p>
       <h3>${svg(Keyboard, 19)} Keyboard</h3>
       <div class="guide-keys">
         <div class="key-grid">${['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C'].map((k) => `<kbd>${k}</kbd>`).join('')}</div>

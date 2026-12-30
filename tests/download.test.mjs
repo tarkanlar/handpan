@@ -5,13 +5,13 @@ import pkg from '../package.json' with { type: 'json' }
 import { instruments, pitchName, trackpadZone } from '../src/instruments.ts'
 
 test(
-  'Mac source and build instructions match the release and keep browser glide available',
+  'Mac app downloads match the release and keep browser glide available',
   { timeout: 30000 },
   async (t) => {
     const site = 'https://handpan.pumpit.app/'
     const repo = 'https://github.com/tarkanlar/handpan'
     const tag = `v${pkg.version}`
-    const command = 'npm ci && npm run mac && open Handpan.app'
+    const downloads = `${repo}/releases/download/${tag}`
     const browser = await chromium.launch({ args: ['--mute-audio', '--disable-webgl'] })
     t.after(() => browser.close())
     const page = await browser.newPage({ viewport: { width: 1240, height: 800 } })
@@ -20,13 +20,6 @@ test(
     page.on('pageerror', (error) => errors.push(error.message))
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'platform', { value: 'MacIntel' })
-      Object.defineProperty(navigator, 'clipboard', {
-        value: {
-          writeText: async (text) => {
-            window.copied = text
-          },
-        },
-      })
       window.micRequests = 0
       Object.defineProperty(navigator, 'mediaDevices', {
         value: {
@@ -61,15 +54,18 @@ test(
     await download.waitFor()
     assert.deepEqual(await pitches.allTextContents(), instruments[0].notes.map(pitchName))
     const guide = dialog.locator('#github-mac')
-    assert.equal(await download.evaluate((a) => a.href), `${repo}/archive/refs/tags/${tag}.zip`)
-    assert.equal(await guide.evaluate((a) => a.href), `${repo}/blob/${tag}/README.md#build-on-a-mac`)
-    // Check that both links are actionable without contacting GitHub.
-    await download.click({ trial: true })
-    await guide.click({ trial: true })
-    assert.equal(await dialog.locator('#build-command').innerText(), command)
-    assert.equal(await page.evaluate(() => window.copied), undefined)
-    await dialog.locator('#copy-command').click()
-    assert.equal(await page.evaluate(() => window.copied), command)
+    const zip = dialog.locator('#mac-zip')
+    assert.equal(await download.evaluate((a) => a.href), `${downloads}/Handpan.dmg`)
+    assert.equal(await zip.evaluate((a) => a.href), `${downloads}/Handpan-${pkg.version}-macOS.zip`)
+    assert.equal(await guide.evaluate((a) => a.href), `${repo}#build-on-a-mac`)
+    for (const link of [download, zip, guide]) await link.click({ trial: true })
+    assert.deepEqual(await dialog.locator('ol kbd').allTextContents(), ['T', 'Esc'])
+    assert.match(await dialog.locator('ol').innerText(), /Applications/)
+    const help = dialog.locator('details')
+    await help.locator('summary').click()
+    assert.ok(await help.getByText('Open Anyway', { exact: true }).isVisible())
+    assert.equal(await help.locator('a').getAttribute('href'), 'https://support.apple.com/en-us/102445')
+    await help.locator('summary').click()
     assert.equal(await dialog.locator('#open-mac').count(), 0)
     assert.match(await dialog.innerText(), /works offline/)
     assert.equal(await page.locator('#listen').count(), 0)
@@ -116,7 +112,7 @@ test(
   },
 )
 
-test('mobile visitors can open Mac build instructions and return to screen taps', async (t) => {
+test('mobile visitors can open Mac install instructions and return to screen taps', async (t) => {
   const site = 'https://handpan.pumpit.app/'
   const browser = await chromium.launch({ args: ['--mute-audio', '--disable-webgl'] })
   t.after(() => browser.close())
@@ -132,7 +128,19 @@ test('mobile visitors can open Mac build instructions and return to screen taps'
   await page.goto(site + '#mac')
   await page.locator('#pad-options').waitFor()
   assert.equal(await page.locator('#open-mac').count(), 0)
+  const panel = page.locator('#pad-options')
+  await panel.locator('summary').tap()
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 640 })
+    assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth))
+  }
   await page.getByText('Play on screen').tap()
+  await page.waitForURL(site)
+  await page.goto(site + '#mac')
+  await panel.waitFor()
+  await page.locator('#pad-close').tap()
+  await page.waitForURL(site)
+  await page.setViewportSize({ width: 375, height: 740 })
   assert.equal(await page.isVisible('#trackpad'), false)
   assert.ok(await page.isVisible('#get-mac'))
   await page.locator('.note').first().tap()
