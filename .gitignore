@@ -1,0 +1,25 @@
+node_modules/
+dist/
+*.app/
+.DS_Store
+test-results/
+*.log
+.env
+.env.*
+*.p12
+*.p8
+*.mobileprovision
+mac/.build.*/
+mac/.check.*/
+mac/.package.*/
+
+# Deployment and optional Pumpit artwork are local to the hosted edition.
+.cloudflare/
+.wrangler/
+cloudflare.config.ts
+assets/pumpit-*.svg
+
+# Local recordings, video production and earlier design exports
+promo/
+share/
+/* preview.png
